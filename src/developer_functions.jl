@@ -29,7 +29,7 @@ end
 @doc raw"""
     inv_P!(p⁻¹, p)
 
-Calculate the inverse/transpose ``P^{-1}=P^T`` of a permuation ``P`` represented by
+Calculate the inverse/transpose ``P^{-1}=P^T`` of a permutation ``P`` represented by
 the vector `p`, writing the result to `p⁻¹`.
 """
 function inv_P!(p⁻¹::Vector{Int}, p::Vector{Int})
@@ -48,7 +48,7 @@ function perm_sign(p::AbstractVector{Int})
    
     N = length(p)
     sgn = 0
-    # iterate over elements in permuation
+    # iterate over elements in permutation
     @fastmath @inbounds for i in eachindex(p)
         # if element has not been assigned to a cycle
         if p[i] <= N

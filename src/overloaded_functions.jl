@@ -134,10 +134,10 @@ function lmul!(U::AbstractMatrix{T}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {
     Dᵥ = Diagonal(V.d)
     mul!(V.L, ws.M, Dᵥ) # U⋅Lᵥ⋅Dᵥ
 
-    # calcualte [L₀⋅D₀⋅R₀] = U⋅Lᵥ⋅Dᵥ
+    # calculate [L₀⋅D₀⋅R₀] = U⋅Lᵥ⋅Dᵥ
     ldr!(V, ws)
 
-    # calcualte R₁ = R₀⋅Rᵥ
+    # calculate R₁ = R₀⋅Rᵥ
     mul!(ws.M, V.R, Rᵥ)
     copyto!(V.R, ws.M)
 
@@ -416,7 +416,7 @@ end
     ldiv!(U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the numerically stable product ``V := U^{-1}V`` where both ``U`` and ``V`` are [`LDR`](@ref) factorizations.
-Note that an intermediate LU factorization is required to calucate the matrix inverse ``R_u^{-1},`` in addition to the
+Note that an intermediate LU factorization is required to calculate the matrix inverse ``R_u^{-1},`` in addition to the
 intermediate [`LDR`](@ref) factorization that needs to occur.
 
 # Algorithm
@@ -468,7 +468,7 @@ end
     ldiv!(H::LDR{T,E}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the numerically stable product ``H := U^{-1} V,`` where ``H,`` ``U`` and ``V`` are all [`LDR`](@ref) factorizations.
-Note that an intermediate LU factorization is required to calucate the matrix inverse ``R_u^{-1},`` in addition to the
+Note that an intermediate LU factorization is required to calculate the matrix inverse ``R_u^{-1},`` in addition to the
 intermediate [`LDR`](@ref) factorization that needs to occur.
 """
 function ldiv!(H::LDR{T,E}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
@@ -483,12 +483,12 @@ end
     ldiv!(U::AbstractMatrix{T}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the numerically stable product ``V := U^{-1} V,`` where ``U`` is a matrix and ``V`` is a [`LDR`](@ref) factorization.
-Note that an intermediate LU factorization is required as well to calucate the matrix inverse ``U^{-1},`` in addition to the
+Note that an intermediate LU factorization is required as well to calculate the matrix inverse ``U^{-1},`` in addition to the
 intermediate [`LDR`](@ref) factorization that needs to occur.
 
 # Algorithm
 
-The numerically stable procdure used to evaluate ``V := U^{-1} V`` is
+The numerically stable procedure used to evaluate ``V := U^{-1} V`` is
 
 ```math
 \begin{align*}
@@ -582,7 +582,7 @@ end
     rdiv!(U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the numerically stable product ``U := U V^{-1}`` where both ``U`` and ``V`` are [`LDR`](@ref) factorizations.
-Note that an intermediate LU factorization is required to calucate the matrix inverse ``L_v^{-1},`` in addition to the
+Note that an intermediate LU factorization is required to calculate the matrix inverse ``L_v^{-1},`` in addition to the
 intermediate [`LDR`](@ref) factorization that needs to occur.
 
 # Algorithm
@@ -639,7 +639,7 @@ end
     rdiv!(H::LDR{T,E}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the numerically stable product ``H := U V^{-1}`` where ``H,`` ``U`` and ``V`` are all [`LDR`](@ref) factorizations.
-Note that an intermediate LU factorization is required to calucate the matrix inverse ``L_v^{-1},`` in addition to the
+Note that an intermediate LU factorization is required to calculate the matrix inverse ``L_v^{-1},`` in addition to the
 intermediate [`LDR`](@ref) factorization that needs to occur.
 """
 function rdiv!(H::LDR{T,E}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
@@ -654,12 +654,12 @@ end
     rdiv!(U::LDR{T,E}, V::AbstractMatrix{T}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the numerically stable product ``U := U V^{-1},`` where ``V`` is a matrix and ``U`` is an [`LDR`](@ref) factorization.
-Note that an intermediate LU factorization is required as well to calucate the matrix inverse ``V^{-1},`` in addition to the
+Note that an intermediate LU factorization is required as well to calculate the matrix inverse ``V^{-1},`` in addition to the
 intermediate [`LDR`](@ref) factorization that needs to occur.
 
 # Algorithm
 
-The numerically stable procdure used to evaluate ``U := U V^{-1}`` is
+The numerically stable procedure used to evaluate ``U := U V^{-1}`` is
 
 ```math
 \begin{align*}
@@ -683,7 +683,7 @@ function rdiv!(U::LDR{T,E}, V::AbstractMatrix{T}, ws::LDRWorkspace{T,E}) where {
     mul!(U.L, U.R, ws.M) # Rᵤ⋅V⁻¹
     lmul!(Dᵤ, U.L) # Dᵤ⋅Rᵤ⋅V⁻¹
 
-    # calcualte [L₀⋅D₀⋅R₀] = Dᵤ⋅Rᵤ⋅V⁻¹
+    # calculate [L₀⋅D₀⋅R₀] = Dᵤ⋅Rᵤ⋅V⁻¹
     ldr!(U, ws)
 
     # calculate L₁ = Lᵤ⋅L₀
@@ -697,7 +697,7 @@ end
     rdiv!(H::LDR{T,E}, U::LDR{T,E}, V::AbstractMatrix{T}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the numerically stable product ``H := U V^{-1},`` where ``V`` is a matrix and ``H`` and ``U`` is an [`LDR`](@ref) factorization.
-Note that an intermediate LU factorization is required as well to calucate the matrix inverse ``V^{-1},`` in addition to the
+Note that an intermediate LU factorization is required as well to calculate the matrix inverse ``V^{-1},`` in addition to the
 intermediate [`LDR`](@ref) factorization that needs to occur.
 """
 function rdiv!(H::LDR{T,E}, U::LDR{T,E}, V::AbstractMatrix{T}, ws::LDRWorkspace{T,E}) where {T,E}

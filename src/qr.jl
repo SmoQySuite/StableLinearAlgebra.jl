@@ -3,7 +3,7 @@ import LinearAlgebra.LAPACK: geqp3!, orgqr!
 @doc raw"""
     QRWorkspace{T<:Number, E<:Real}
 
-Allocated space for calcuating the pivoted QR factorization using the LAPACK
+Allocated space for calculating the pivoted QR factorization using the LAPACK
 routines `geqp3!` and `orgqr!` while avoiding dynamic memory allocations.
 """
 struct QRWorkspace{T<:Number, E<:Real}

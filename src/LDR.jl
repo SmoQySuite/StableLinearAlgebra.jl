@@ -17,7 +17,7 @@ R &:= \vert \textrm{diag}(R') \vert^{-1} R' P^T\\
 # Fields
 
 - `L::Matrix{T}`: The left unitary matrix ``L`` in a [`LDR`](@ref) factorization.
-- `d::Vector{E}`: A vector representing the diagonal matrix ``D`` in a [`LDR`](@ref) facotorization.
+- `d::Vector{E}`: A vector representing the diagonal matrix ``D`` in a [`LDR`](@ref) factorization.
 - `R::Matrix{T}`: The right matrix ``R`` in a [`LDR`](@ref) factorization.
 """
 struct LDR{T<:Number, E<:AbstractFloat} <: Factorization{T}
@@ -36,7 +36,7 @@ end
 @doc raw"""
     LDRWorkspace{T<:Number}
 
-A workspace to avoid dyanmic memory allocations when performing computations
+A workspace to avoid dynamic memory allocations when performing computations
 with a [`LDR`](@ref) factorization.
 
 # Fields
@@ -162,7 +162,7 @@ function ldr!(F::LDR, ws::LDRWorkspace{T}) where{T}
     (; qr_ws, M) = ws
     (; L, d, R) = F
 
-    # calclate QR decomposition
+    # calculate QR decomposition
     LAPACK.geqp3!(L, qr_ws)
 
     # extract upper triangular matrix R

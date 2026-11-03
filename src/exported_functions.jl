@@ -132,7 +132,7 @@ function inv_IpUV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorksp
     # calculate sign(det(Dᵥ₊)) and log(|det(Dᵥ₊)|)
     logdetDᵤ₊, sgndetDᵤ₊ = logabsdet(Dᵤ₊)
     
-    # calcualte Dᵤ₊⁻¹⋅Lᵤᵀ
+    # calculate Dᵤ₊⁻¹⋅Lᵤᵀ
     adjoint!(ws.M, Lᵤ)
     ldiv!(Dᵤ₊, ws.M)
     Dᵤ₊⁻¹Lᵤᵀ = ws.M
@@ -246,7 +246,7 @@ function inv_UpV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspa
     # calculate sign(det(Dᵤ₊)) and log(|det(Dᵤ₊)|)
     logdetDᵤ₊, sgndetDᵤ₊ = logabsdet(Dᵤ₊)
     
-    # calcualte Dᵤ₊⁻¹⋅Lᵤᵀ
+    # calculate Dᵤ₊⁻¹⋅Lᵤᵀ
     adjoint!(ws.M, Lᵤ)
     ldiv!(Dᵤ₊, ws.M)
     Dᵤ₊⁻¹Lᵤᵀ = ws.M
@@ -330,7 +330,7 @@ function inv_invUpV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWork
     dᵥ = V.d
     Rᵥ = V.R
 
-    # calcualte sign(det(Rᵤ)) and log(|det(Rᵤ)|)
+    # calculate sign(det(Rᵤ)) and log(|det(Rᵤ)|)
     copyto!(ws.M′, Rᵤ)
     logdetRᵤ, sgndetRᵤ = det_lu!(ws.M′, ws.lu_ws)
 
@@ -394,7 +394,7 @@ function inv_invUpV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWork
     mul!(ws.M, M⁻¹, Dᵤ₋Rᵤ) # M⁻¹⋅Dᵤ₋⋅Rᵤ
     mul!(G, Rᵥ⁻¹Dᵥ₊⁻¹, ws.M) # G := Rᵥ⁻¹⋅Dᵥ₊⁻¹⋅[M⁻¹⋅Dᵤ₋⋅Rᵤ]
 
-    # calcualte sign(det(G)) and log(|det(G)|)
+    # calculate sign(det(G)) and log(|det(G)|)
     sgndetG = sgndetRᵥ⁻¹ * conj(sgndetDᵥ₊) * sgndetM⁻¹ * sgndetDᵤ₋ * sgndetRᵤ
     logdetG = -logdetDᵥ₊ + logdetM⁻¹ + logdetDᵤ₋
 
