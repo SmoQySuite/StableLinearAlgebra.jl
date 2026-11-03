@@ -15,8 +15,10 @@ using LinearAlgebra.BLAS: @blasfunc
 using LinearAlgebra.LAPACK: chklapackerror, chkstride1, chktrans
 using LinearAlgebra.LAPACK
 const liblapack = LinearAlgebra.LAPACK.liblapack
+
 include("qr.jl") # wrap LAPACK column-pivoted QR factorization
 export QRWorkspace
+
 include("lu.jl") # wrap LAPACK LU factorization (for determinants and matrix inversion)
 export LUWorkspace, inv_lu!, det_lu!, ldiv_lu!
 
