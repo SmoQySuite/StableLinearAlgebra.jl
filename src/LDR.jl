@@ -1,5 +1,5 @@
 @doc raw"""
-    LDR{T<:Number, E<:Real} <: Factorization{T}
+    LDR{T<:Number, E<:AbstractFloat} <: Factorization{T}
 
 Represents the matrix factorization ``A = L D R`` for a square matrix ``A``,
 where ``L`` is a unitary matrix, ``D`` is a diagonal matrix of strictly positive real numbers,
@@ -13,6 +13,14 @@ D &:= \vert \textrm{diag}(R') \vert \\
 R &:= \vert \textrm{diag}(R') \vert^{-1} R' P^T\\
 \end{align*}
 ```
+
+!!! warning
+    The functions in this package assume that ``L`` is unitary and ``|\det R| = 1``, for instance
+    using ``L^{-1} = L^{\dagger}`` in place of an explicit matrix inversion. These properties hold,
+    up to rounding errors, for any [`LDR`](@ref) factorization that is created and modified only
+    through the functions in this package. Constructing an [`LDR`](@ref) factorization directly
+    from arbitrary matrices, or modifying its fields directly, may break these assumptions and
+    lead to incorrect results.
 
 # Fields
 
@@ -28,7 +36,7 @@ struct LDR{T<:Number, E<:AbstractFloat} <: Factorization{T}
     "Vector representing diagonal matrix ``D``."
     d::Vector{E}
 
-    "The right upper triangular matrix ``R``."
+    "The right matrix ``R``."
     R::Matrix{T}
 end
 
