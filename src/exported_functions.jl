@@ -54,7 +54,7 @@ function inv_IpA!(G::AbstractMatrix{T}, A::LDR{T,E}, ws::LDRWorkspace{T,E})::Tup
     rdiv!(Rₐ⁻¹D₊, D₊)
 
     # calculate M = Rₐ⁻¹⋅D₊⁻¹ + Lₐ⋅D₋
-    axpy!(1.0, Rₐ⁻¹D₊, ws.M)
+    axpy!(one(T), Rₐ⁻¹D₊, ws.M)
 
     # calculate LU factorization of M, along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)
     M = ws.M
@@ -163,7 +163,7 @@ function inv_IpUV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorksp
 
     # calculate M = Dᵤ₊⁻¹⋅Lᵤᵀ⋅Rᵥ⁻¹⋅Dᵥ₊⁻¹ + Dᵤ₋⋅Rᵤ⋅Lᵥ⋅Dᵥ₋
     M = G
-    axpy!(1.0, ws.M″, M)
+    axpy!(one(T), ws.M″, M)
 
     # calculate M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ by solving M⋅X = Dᵤ₊⁻¹⋅Lᵤᵀ in-place,
     # along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)
@@ -275,7 +275,7 @@ function inv_UpV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspa
 
     # calculate M = Dᵤ₋⋅Rᵤ⋅Rᵥ⁻¹⋅Dᵥ₊ + Dᵤ₊⁻¹⋅Lᵤᵀ⋅Lᵥ⋅Dᵥ₋
     M = G
-    axpy!(1.0, ws.M″, M)
+    axpy!(one(T), ws.M″, M)
 
     # calculate M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ by solving M⋅X = Dᵤ₊⁻¹⋅Lᵤᵀ in-place,
     # along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)
@@ -388,7 +388,7 @@ function inv_invUpV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWork
     ldiv!(Dᵤ₊, ws.M) # Dᵤ₊⁻¹⋅[Lᵤᵀ⋅Rᵥ⁻¹⋅Dᵥ₊⁻¹]
 
     # calculate Dᵤ₊⁻¹⋅Lᵤᵀ⋅Rᵥ⁻¹⋅Dᵥ₊⁻¹ + Dᵤ₋⋅Rᵤ⋅Lᵥ⋅Dᵥ₋
-    axpy!(1.0, ws.M, G)
+    axpy!(one(T), ws.M, G)
 
     # calculate M⁻¹⋅Dᵤ₋⋅Rᵤ by solving M⋅X = Dᵤ₋⋅Rᵤ in-place,
     # along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)

@@ -11,7 +11,7 @@ struct QRWorkspace{T<:Number, E<:Real}
     work::Vector{T}
     rwork::Vector{E}
     τ::Vector{T}
-    jpvt::Vector{Int}
+    jpvt::Vector{BlasInt}
 end
 
 # copy the state of one QRWorkspace into another
@@ -75,7 +75,10 @@ for (geqp3, orgqr, elty, relty) in ((:dgeqp3_, :dorgqr_, :Float64,    :Float64),
             check_workspace_size(n, length(ws.jpvt))
             lda = stride(A, 2)
             info = Ref{BlasInt}()
-            fill!(ws.jpvt, 0) # not sure why I need to do this, but I do
+            # geqp3 treats any column j with jpvt[j] ≠ 0 on input as a leading column, moving it to the
+            # front and excluding it from pivoting. After a previous call jpvt holds a full permutation,
+            # so it must be reset to zero for all columns to be pivoted.
+            fill!(ws.jpvt, 0)
             if $elty <: Complex
                 ccall((@blasfunc($geqp3), liblapack), Cvoid,
                       (Ref{BlasInt}, Ref{BlasInt}, Ptr{$elty}, Ref{BlasInt}, Ptr{BlasInt},

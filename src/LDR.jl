@@ -42,7 +42,7 @@ end
 
 
 @doc raw"""
-    LDRWorkspace{T<:Number}
+    LDRWorkspace{T<:Number, E<:AbstractFloat}
 
 A workspace to avoid dynamic memory allocations when performing computations
 with a [`LDR`](@ref) factorization.
@@ -54,7 +54,7 @@ with a [`LDR`](@ref) factorization.
 - `M::Matrix{T}`: Temporary storage matrix for avoiding dynamic memory allocations. This matrix is used/modified when a [`LDR`](@ref) factorization is calculated.
 - `M′::Matrix{T}`: Temporary storage matrix for avoiding dynamic memory allocations.
 - `M″::Matrix{T}`: Temporary storage matrix for avoiding dynamic memory allocations.
-- `v::Vector{T}`: Temporary storage vector for avoiding dynamic memory allocations.
+- `v::Vector{E}`: Temporary storage vector for avoiding dynamic memory allocations.
 """
 struct LDRWorkspace{T<:Number, E<:AbstractFloat}
 

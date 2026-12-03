@@ -17,7 +17,7 @@ end
 Evaluate the matrix product ``A = P \cdot B,`` where ``P`` is a permutation matrix
 represented by the vector of integers `p`.
 """
-function mul_P!(A::AbstractMatrix, p::AbstractVector{Int}, B::AbstractMatrix)
+function mul_P!(A::AbstractMatrix, p::AbstractVector{<:Integer}, B::AbstractMatrix)
 
     @views @. A = B[p,:]
     return nothing
@@ -30,7 +30,7 @@ end
 Evaluate the matrix product ``A = B \cdot P,`` where ``P`` is a permutation matrix
 represented by the vector of integers `p`.
 """
-function mul_P!(A::AbstractMatrix, B::AbstractMatrix, p::AbstractVector{Int})
+function mul_P!(A::AbstractMatrix, B::AbstractMatrix, p::AbstractVector{<:Integer})
 
     A′ = @view A[:,p]
     @. A′ = B
@@ -45,7 +45,7 @@ end
 Calculate the inverse/transpose ``P^{-1}=P^T`` of a permutation ``P`` represented by
 the vector `p`, writing the result to `p⁻¹`.
 """
-function inv_P!(p⁻¹::Vector{Int}, p::Vector{Int})
+function inv_P!(p⁻¹::Vector{<:Integer}, p::Vector{<:Integer})
 
     sortperm!(p⁻¹, p)
 
@@ -53,11 +53,11 @@ function inv_P!(p⁻¹::Vector{Int}, p::Vector{Int})
 end
 
 @doc raw"""
-    perm_sign(p::AbstractVector{Int})
+    perm_sign(p::AbstractVector{<:Integer})
 
 Calculate the sign/parity of the permutation `p`, ``\textrm{sgn}(p) = \pm 1.``
 """
-function perm_sign(p::AbstractVector{Int})
+function perm_sign(p::AbstractVector{<:Integer})
    
     N = length(p)
     sgn = 0

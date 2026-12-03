@@ -1,16 +1,16 @@
 import LinearAlgebra.LAPACK: getrf!, getri!, getrs!
 
 @doc raw"""
-    LUWorkspace{T<:Number, E<:Real}
+    LUWorkspace{T<:Number}
 
-Allocated space for calculating the pivoted QR factorization using the LAPACK
+Allocated space for calculating the LU factorization with partial pivoting using the LAPACK
 routine `getrf!`. Also interfaces with the `getri!` and `getrs!` routines for
 inverting matrices and solving linear systems respectively.
 """
 struct LUWorkspace{T<:Number}
 
     work::Vector{T}
-    ipiv::Vector{Int}
+    ipiv::Vector{BlasInt}
 end
 
 # copy the state of one LUWorkspace into another
@@ -22,7 +22,7 @@ function copyto!(luws_out::LUWorkspace{T}, luws_in::LUWorkspace{T}) where {T}
     return nothing
 end
 
-# wrap geqp3 and orgqr LAPACK methods
+# wrap getrf, getri and getrs LAPACK methods
 for (getrf, getri, getrs, elty, relty) in ((:dgetrf_, :dgetri_, :dgetrs_, :Float64,    :Float64),
                                            (:sgetrf_, :sgetri_, :sgetrs_, :Float32,    :Float32),
                                            (:zgetrf_, :zgetri_, :zgetrs_, :ComplexF64, :Float64),
@@ -40,7 +40,7 @@ for (getrf, getri, getrs, elty, relty) in ((:dgetrf_, :dgetri_, :dgetrs_, :Float
             A′ = copy(A)
             lda = max(1, stride(A′, 2))
             info = Ref{BlasInt}()
-            ipiv = zeros(Int, n)
+            ipiv = zeros(BlasInt, n)
             ccall((@blasfunc($getrf), liblapack), Cvoid,
                   (Ref{BlasInt}, Ref{BlasInt}, Ptr{$elty},
                    Ref{BlasInt}, Ptr{BlasInt}, Ptr{BlasInt}),
