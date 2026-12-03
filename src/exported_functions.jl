@@ -56,12 +56,16 @@ function inv_IpA!(G::AbstractMatrix{T}, A::LDR{T,E}, ws::LDRWorkspace{T,E})::Tup
     # calculate M = Rₐ⁻¹⋅D₊⁻¹ + Lₐ⋅D₋
     axpy!(1.0, Rₐ⁻¹D₊, ws.M)
 
-    # calculate M⁻¹ = [Rₐ⁻¹⋅D₊⁻¹ + Lₐ⋅D₋]⁻¹
-    M⁻¹ = ws.M
-    logdetM⁻¹, sgndetM⁻¹ = inv_lu!(M⁻¹, ws.lu_ws)
+    # calculate LU factorization of M, along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)
+    M = ws.M
+    logdetM, sgndetM = det_lu!(M, ws.lu_ws)
+    logdetM⁻¹, sgndetM⁻¹ = -logdetM, conj(sgndetM)
 
-    # calculate G = Rₐ⁻¹⋅D₊⁻¹⋅M⁻¹
-    mul!(G, Rₐ⁻¹D₊, M⁻¹)
+    # calculate G = Rₐ⁻¹⋅D₊⁻¹⋅M⁻¹ by solving Mᵀ⋅Gᵀ = [Rₐ⁻¹⋅D₊⁻¹]ᵀ
+    transpose!(G, Rₐ⁻¹D₊) # G = [Rₐ⁻¹⋅D₊⁻¹]ᵀ
+    LAPACK.getrs!(M, G, ws.lu_ws, 'T') # G = [M⁻¹]ᵀ⋅[Rₐ⁻¹⋅D₊⁻¹]ᵀ
+    transpose!(Rₐ⁻¹D₊, G) # Rₐ⁻¹D₊ is no longer needed, so reuse it as storage
+    copyto!(G, Rₐ⁻¹D₊) # G = Rₐ⁻¹⋅D₊⁻¹⋅M⁻¹
 
     # calculate sign(det(G)) and log(|det(G)|)
     sgndetG = sgndetRₐ⁻¹ * conj(sgndetD₊) * sgndetM⁻¹
@@ -161,13 +165,13 @@ function inv_IpUV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorksp
     M = G
     axpy!(1.0, ws.M″, M)
 
-    # calculate M⁻¹, sign(det(M)) and log(|det(M)|)
-    M⁻¹ = G
-    logdetM⁻¹, sgndetM⁻¹ = inv_lu!(M⁻¹, ws.lu_ws)
+    # calculate M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ by solving M⋅X = Dᵤ₊⁻¹⋅Lᵤᵀ in-place,
+    # along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)
+    logdetM⁻¹, sgndetM⁻¹ = ldiv_lu!(M, Dᵤ₊⁻¹Lᵤᵀ, ws.lu_ws)
+    M⁻¹Dᵤ₊⁻¹Lᵤᵀ = Dᵤ₊⁻¹Lᵤᵀ
 
     # calculate G = Rᵥ⁻¹⋅Dᵥ₊⁻¹⋅M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ
-    mul!(ws.M″, M⁻¹, Dᵤ₊⁻¹Lᵤᵀ) # M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ
-    mul!(G, Rᵥ⁻¹Dᵥ₊⁻¹, ws.M″) # G = Rᵥ⁻¹⋅Dᵥ₊⁻¹⋅M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ
+    mul!(G, Rᵥ⁻¹Dᵥ₊⁻¹, M⁻¹Dᵤ₊⁻¹Lᵤᵀ)
 
     # calculate sign(det(G)) and log(|det(G)|)
     sgndetG = sgndetRᵥ⁻¹ * conj(sgndetDᵥ₊) * sgndetM⁻¹ * conj(sgndetDᵤ₊) * conj(sgndetLᵤ)
@@ -273,13 +277,13 @@ function inv_UpV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspa
     M = G
     axpy!(1.0, ws.M″, M)
 
-    # calculate M⁻¹, sign(det(M)) and log(|det(M)|)
-    M⁻¹ = G
-    logdetM⁻¹, sgndetM⁻¹ = inv_lu!(M⁻¹, ws.lu_ws)
+    # calculate M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ by solving M⋅X = Dᵤ₊⁻¹⋅Lᵤᵀ in-place,
+    # along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)
+    logdetM⁻¹, sgndetM⁻¹ = ldiv_lu!(M, Dᵤ₊⁻¹Lᵤᵀ, ws.lu_ws)
+    M⁻¹Dᵤ₊⁻¹Lᵤᵀ = Dᵤ₊⁻¹Lᵤᵀ
 
     # calculate G = Rᵥ⁻¹⋅Dᵥ₊⁻¹⋅M⁻¹⋅Dᵤ₊⁻¹⋅Lᵤᵀ
-    mul!(ws.M″, Rᵥ⁻¹Dᵥ₊⁻¹, M⁻¹) # [Rᵥ⁻¹⋅Dᵥ₊⁻¹]⋅M⁻¹
-    mul!(G, ws.M″, Dᵤ₊⁻¹Lᵤᵀ) # G = [Rᵥ⁻¹⋅Dᵥ₊⁻¹⋅M⁻¹]⋅Dᵤ₊⁻¹⋅Lᵤᵀ
+    mul!(G, Rᵥ⁻¹Dᵥ₊⁻¹, M⁻¹Dᵤ₊⁻¹Lᵤᵀ)
 
     # calculate sign(det(G)) and log(|det(G)|)
     sgndetG = sgndetRᵥ⁻¹ * conj(sgndetDᵥ₊) * sgndetM⁻¹ * conj(sgndetDᵤ₊) * conj(sgndetLᵤ)
@@ -386,13 +390,14 @@ function inv_invUpV!(G::AbstractMatrix{T}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWork
     # calculate Dᵤ₊⁻¹⋅Lᵤᵀ⋅Rᵥ⁻¹⋅Dᵥ₊⁻¹ + Dᵤ₋⋅Rᵤ⋅Lᵥ⋅Dᵥ₋
     axpy!(1.0, ws.M, G)
 
-    # calculate M⁻¹, sign(det(M⁻¹)) and log(|det(M⁻¹)|)
-    M⁻¹ = G
-    logdetM⁻¹, sgndetM⁻¹ = inv_lu!(M⁻¹, ws.lu_ws)
+    # calculate M⁻¹⋅Dᵤ₋⋅Rᵤ by solving M⋅X = Dᵤ₋⋅Rᵤ in-place,
+    # along with sign(det(M⁻¹)) and log(|det(M⁻¹)|)
+    M = G
+    logdetM⁻¹, sgndetM⁻¹ = ldiv_lu!(M, Dᵤ₋Rᵤ, ws.lu_ws)
+    M⁻¹Dᵤ₋Rᵤ = Dᵤ₋Rᵤ
 
     # calculate G := Rᵥ⁻¹⋅Dᵥ₊⁻¹⋅M⁻¹⋅Dᵤ₋⋅Rᵤ
-    mul!(ws.M, M⁻¹, Dᵤ₋Rᵤ) # M⁻¹⋅Dᵤ₋⋅Rᵤ
-    mul!(G, Rᵥ⁻¹Dᵥ₊⁻¹, ws.M) # G := Rᵥ⁻¹⋅Dᵥ₊⁻¹⋅[M⁻¹⋅Dᵤ₋⋅Rᵤ]
+    mul!(G, Rᵥ⁻¹Dᵥ₊⁻¹, M⁻¹Dᵤ₋Rᵤ)
 
     # calculate sign(det(G)) and log(|det(G)|)
     sgndetG = sgndetRᵥ⁻¹ * conj(sgndetDᵥ₊) * sgndetM⁻¹ * sgndetDᵤ₋ * sgndetRᵤ
