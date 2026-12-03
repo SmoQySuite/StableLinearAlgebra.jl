@@ -11,6 +11,7 @@ StableLinearAlgebra.perm_sign
 ```@docs
 StableLinearAlgebra.QRWorkspace
 StableLinearAlgebra.LUWorkspace
+StableLinearAlgebra.check_workspace_size
 StableLinearAlgebra.inv_lu!
 StableLinearAlgebra.ldiv_lu!
 StableLinearAlgebra.det_lu!
