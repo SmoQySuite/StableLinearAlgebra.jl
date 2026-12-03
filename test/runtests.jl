@@ -108,8 +108,17 @@ end
     F = ldr(A, ws)
     logdetF, sgndetF = logabsdet(F, ws)
     logdetA, sgndetA = logabsdet(A)
-    logdetF ≈ logdetA
-    sgndetF ≈ sgndetA
+    @test logdetF ≈ logdetA
+    @test sgndetF ≈ sgndetA
+
+    # testing logabsdet with a negative determinant
+    A[1,:] .*= -1
+    F = ldr(A, ws)
+    logdetF, sgndetF = logabsdet(F, ws)
+    logdetA, sgndetA = logabsdet(A)
+    @test sgndetA ≈ -1
+    @test logdetF ≈ logdetA
+    @test sgndetF ≈ sgndetA
 
     # testing ldr and copyto!
     F = ldr(B̄)
