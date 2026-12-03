@@ -406,15 +406,15 @@ Calculate ``V := U^{-1} V,`` where ``V`` is a matrix, and ``U`` is an [`LDR`](@r
 """
 function ldiv!(U::LDR{T,E}, V::AbstractMatrix{T}, ws::LDRWorkspace{T,E}) where {T,E}
 
-    # calculate V := U⁻¹⋅V = [Lᵤ⋅Dᵤ⋅Rᵤ]⁻¹⋅V = Rᵤ⁻¹⋅Dᵤ⁻¹⋅Lᵤ⁻¹⋅V
-    Lᵤ = ws.M
-    copyto!(Lᵤ, U.L)
-    ldiv_lu!(Lᵤ, V, ws.lu_ws) # Lᵤ⁻¹⋅V
+    # calculate V := U⁻¹⋅V = [Lᵤ⋅Dᵤ⋅Rᵤ]⁻¹⋅V = Rᵤ⁻¹⋅Dᵤ⁻¹⋅Lᵤᵀ⋅V,
+    # where Lᵤ⁻¹ = Lᵤᵀ as Lᵤ is unitary
+    mul!(ws.M, adjoint(U.L), V)
+    copyto!(V, ws.M) # Lᵤᵀ⋅V
     Dᵤ = Diagonal(U.d)
-    ldiv!(Dᵤ, V) # Dᵤ⁻¹⋅Lᵤ⁻¹⋅V
+    ldiv!(Dᵤ, V) # Dᵤ⁻¹⋅Lᵤᵀ⋅V
     Rᵤ = ws.M
     copyto!(Rᵤ, U.R)
-    ldiv_lu!(Rᵤ, V, ws.lu_ws) # V := Rᵤ⁻¹⋅Dᵤ⁻¹⋅Lᵤ⁻¹⋅V
+    ldiv_lu!(Rᵤ, V, ws.lu_ws) # V := Rᵤ⁻¹⋅Dᵤ⁻¹⋅Lᵤᵀ⋅V
 
     return nothing
 end
@@ -564,22 +564,19 @@ end
     rdiv!(U::AbstractMatrix{T}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the matrix product ``U := U V^{-1},`` where ``V`` is an [`LDR`](@ref) factorization and ``U`` is a matrix.
-Note that this requires two intermediate LU factorizations to calculate ``L_v^{-1}`` and ``R_v^{-1}``.
+Note that this requires an intermediate LU factorization to calculate ``R_v^{-1}``, while ``L_v^{-1} = L_v^{\dagger}`` as ``L_v`` is unitary.
 """
 function rdiv!(U::AbstractMatrix{T}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
-    # U := U⋅Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥ⁻¹
-    copyto!(ws.M, I)
-    Lᵥ = ws.M′
-    copyto!(Lᵥ, V.L)
-    ldiv_lu!(Lᵥ, ws.M, ws.lu_ws) # Lᵥ⁻¹
+    # U := U⋅Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥᵀ, where Lᵥ⁻¹ = Lᵥᵀ as Lᵥ is unitary
+    adjoint!(ws.M, V.L) # Lᵥᵀ
     Dᵥ = Diagonal(V.d)
-    ldiv!(Dᵥ, ws.M) # Dᵥ⁻¹⋅Lᵥ⁻¹
+    ldiv!(Dᵥ, ws.M) # Dᵥ⁻¹⋅Lᵥᵀ
     Rᵥ = ws.M′
     copyto!(Rᵥ, V.R)
-    ldiv_lu!(Rᵥ, ws.M, ws.lu_ws) # Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥ⁻¹
-    mul!(ws.M′, U, ws.M) # U⋅Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥ⁻¹
-    copyto!(U, ws.M′) # U := U⋅Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥ⁻¹
+    ldiv_lu!(Rᵥ, ws.M, ws.lu_ws) # Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥᵀ
+    mul!(ws.M′, U, ws.M) # U⋅Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥᵀ
+    copyto!(U, ws.M′) # U := U⋅Rᵥ⁻¹⋅Dᵥ⁻¹⋅Lᵥᵀ
 
     return nothing
 end
@@ -588,7 +585,7 @@ end
     rdiv!(H::AbstractMatrix{T}, U::AbstractMatrix{T}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
 Calculate the matrix product ``H := U V^{-1},`` where ``H`` and ``U`` are matrices and ``V`` is a [`LDR`](@ref) factorization.
-Note that this requires two intermediate LU factorizations to calculate ``L_v^{-1}`` and ``R_v^{-1}``.
+Note that this requires an intermediate LU factorization to calculate ``R_v^{-1}``, while ``L_v^{-1} = L_v^{\dagger}`` as ``L_v`` is unitary.
 """
 function rdiv!(H::AbstractMatrix{T}, U::AbstractMatrix{T}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
