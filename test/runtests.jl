@@ -325,4 +325,16 @@ end
 
     # testing rdiv!(H, U, V) with H === V throws an error
     @test_throws ArgumentError rdiv!(F′, F, F′, ws)
+
+    # testing that using a workspace of the wrong size throws an error
+    ws_small = ldr_workspace(Matrix{eltype(B̄)}(I,N-1,N-1))
+    F = ldr(B̄, ws)
+    @test_throws DimensionMismatch ldr!(F, ws_small)
+    @test_throws DimensionMismatch LAPACK.geqp3!(copy(B̄), ws_small.qr_ws)
+    @test_throws DimensionMismatch LAPACK.orgqr!(copy(B̄), ws_small.qr_ws)
+    @test_throws DimensionMismatch LAPACK.getrf!(copy(B̄), ws_small.lu_ws)
+    @test_throws DimensionMismatch LAPACK.getri!(copy(B̄), ws_small.lu_ws)
+    @test_throws DimensionMismatch LAPACK.getrs!(copy(B̄), copy(B̄), ws_small.lu_ws)
+    @test_throws DimensionMismatch det_lu!(copy(B̄), ws_small.lu_ws)
+    @test_throws DimensionMismatch ldiv_lu!(copy(B̄), copy(B̄), ws_small.lu_ws)
 end

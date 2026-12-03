@@ -72,6 +72,7 @@ for (geqp3, orgqr, elty, relty) in ((:dgeqp3_, :dorgqr_, :Float64,    :Float64),
             require_one_based_indexing(A)
             chkstride1(A)
             n = checksquare(A)
+            check_workspace_size(n, length(ws.jpvt))
             lda = stride(A, 2)
             info = Ref{BlasInt}()
             fill!(ws.jpvt, 0) # not sure why I need to do this, but I do
@@ -97,6 +98,7 @@ for (geqp3, orgqr, elty, relty) in ((:dgeqp3_, :dorgqr_, :Float64,    :Float64),
             require_one_based_indexing(A, ws.τ)
             chkstride1(A, ws.τ)
             n = checksquare(A)
+            check_workspace_size(n, length(ws.jpvt))
             k = length(ws.τ)
             info = Ref{BlasInt}()
             ccall((@blasfunc($orgqr), liblapack), Cvoid,

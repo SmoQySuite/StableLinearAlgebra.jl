@@ -1,4 +1,17 @@
 @doc raw"""
+    check_workspace_size(n::Integer, nws::Integer)
+
+Throw a `DimensionMismatch` error if a matrix of size ``n \times n`` is used with a
+workspace allocated for matrices of size ``n_{ws} \times n_{ws}``.
+"""
+function check_workspace_size(n::Integer, nws::Integer)
+
+    n == nws || throw(DimensionMismatch("matrix has size $n×$n, but workspace was allocated for size $nws×$nws"))
+    return nothing
+end
+
+
+@doc raw"""
     mul_P!(A, p, B)
 
 Evaluate the matrix product ``A = P \cdot B,`` where ``P`` is a permutation matrix

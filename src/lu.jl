@@ -65,6 +65,7 @@ for (getrf, getri, getrs, elty, relty) in ((:dgetrf_, :dgetri_, :dgetrs_, :Float
             require_one_based_indexing(A)
             chkstride1(A)
             n = checksquare(A)
+            check_workspace_size(n, length(ws.ipiv))
             lda = max(1, stride(A, 2))
             info = Ref{BlasInt}()
             fill!(ws.ipiv, 0)
@@ -82,6 +83,7 @@ for (getrf, getri, getrs, elty, relty) in ((:dgetrf_, :dgetri_, :dgetrs_, :Float
             require_one_based_indexing(A, ws.ipiv)
             chkstride1(A, ws.ipiv)
             n = checksquare(A)
+            check_workspace_size(n, length(ws.ipiv))
             lda = max(1,stride(A, 2))
             info = Ref{BlasInt}()
             ccall((@blasfunc($getri), liblapack), Cvoid,
@@ -99,7 +101,7 @@ for (getrf, getri, getrs, elty, relty) in ((:dgetrf_, :dgetri_, :dgetrs_, :Float
             chktrans(trans)
             chkstride1(A, B)
             n = checksquare(A)
-            @assert n == length(ws.ipiv) WorkspaceSizeError(length(ws.ipiv), n)
+            check_workspace_size(n, length(ws.ipiv))
             if n != size(B, 1)
                 throw(DimensionMismatch("B has leading dimension $(size(B,1)), but needs $n"))
             end
