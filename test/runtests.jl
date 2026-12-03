@@ -281,4 +281,48 @@ end
     @test G ≈ G_βo2
     @test sgndetG ≈ sgndetG_βo2
     @test logdetG ≈ logdetG_βo2
+
+    # testing aliased arguments
+    B̄² = B̄ * B̄
+    B̄B̄⁻¹ = B̄ * B̄⁻¹
+
+    # testing lmul!(F, F)
+    F = ldr(B̄, ws)
+    lmul!(F, F, ws)
+    copyto!(A, F, ws)
+    @test A ≈ B̄²
+
+    # testing rmul!(F, F)
+    F = ldr(B̄, ws)
+    rmul!(F, F, ws)
+    copyto!(A, F, ws)
+    @test A ≈ B̄²
+
+    # testing mul!(H, U, V) with H === U
+    F = ldr(B̄, ws)
+    F′ = ldr(B̄⁻¹, ws)
+    mul!(F, F, F′, ws)
+    copyto!(A, F, ws)
+    @test A ≈ B̄B̄⁻¹
+
+    # testing mul!(H, U, V) with H === V
+    F = ldr(B̄, ws)
+    F′ = ldr(B̄⁻¹, ws)
+    mul!(F′, F, F′, ws)
+    copyto!(A, F′, ws)
+    @test A ≈ B̄B̄⁻¹
+
+    # testing mul!(H, U, V) with H === U === V
+    F = ldr(B̄, ws)
+    mul!(F, F, F, ws)
+    copyto!(A, F, ws)
+    @test A ≈ B̄²
+
+    # testing ldiv!(H, U, V) with H === U throws an error
+    F = ldr(B̄, ws)
+    F′ = ldr(B̄⁻¹, ws)
+    @test_throws ArgumentError ldiv!(F, F, F′, ws)
+
+    # testing rdiv!(H, U, V) with H === V throws an error
+    @test_throws ArgumentError rdiv!(F′, F, F′, ws)
 end

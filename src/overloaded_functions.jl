@@ -165,6 +165,13 @@ V:= & UV\\
 """
 function lmul!(U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
+    # if U and V are the same object, record original Lᵤ as it gets overwritten below
+    Lᵤ = U.L
+    if U === V
+        Lᵤ = ws.M″
+        copyto!(Lᵤ, U.L)
+    end
+
     # record original Rᵥ
     Rᵥ = ws.M′
     copyto!(Rᵥ, V.R)
@@ -182,7 +189,7 @@ function lmul!(U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
     ldr!(V, ws)
 
     # calculate L₁ = Lᵤ⋅L₀
-    mul!(ws.M, U.L, V.L)
+    mul!(ws.M, Lᵤ, V.L)
     copyto!(V.L, ws.M)
 
     # calculate R₁ = R₀⋅Rᵥ
@@ -277,6 +284,13 @@ function rmul!(U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
     Lᵤ = ws.M′
     copyto!(Lᵤ, U.L)
 
+    # if U and V are the same object, record original Rᵥ as it gets overwritten below
+    Rᵥ = V.R
+    if U === V
+        Rᵥ = ws.M″
+        copyto!(Rᵥ, V.R)
+    end
+
     # calculate M = Rᵤ⋅Lᵥ
     mul!(ws.M, U.R, V.L)
 
@@ -294,7 +308,7 @@ function rmul!(U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
     copyto!(U.L, ws.M)
 
     # R₁ = R₀⋅Rᵥ
-    mul!(ws.M, U.R, V.R)
+    mul!(ws.M, U.R, Rᵥ)
     copyto!(U.R, ws.M)
 
     return nothing
@@ -369,8 +383,13 @@ Calculate the numerically stable matrix product ``H := U V,`` where ``H,`` ``U``
 """
 function mul!(H::LDR{T,E}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
-    copyto!(H, V)
-    lmul!(U, H, ws)
+    if H === U
+        # calculate H := H⋅V, avoiding overwriting U before it is used
+        rmul!(H, V, ws)
+    else
+        copyto!(H, V)
+        lmul!(U, H, ws)
+    end
 
     return nothing
 end
@@ -469,10 +488,11 @@ end
 
 Calculate the numerically stable product ``H := U^{-1} V,`` where ``H,`` ``U`` and ``V`` are all [`LDR`](@ref) factorizations.
 Note that an intermediate LU factorization is required to calculate the matrix inverse ``R_u^{-1},`` in addition to the
-intermediate [`LDR`](@ref) factorization that needs to occur.
+intermediate [`LDR`](@ref) factorization that needs to occur. Throws an `ArgumentError` if `H === U`.
 """
 function ldiv!(H::LDR{T,E}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
+    H === U && throw(ArgumentError("ldiv!(H, U, V, ws) does not support H === U; use ldiv!(U, V, ws) to overwrite V instead."))
     copyto!(H, V)
     ldiv!(U, H, ws)
 
@@ -640,10 +660,11 @@ end
 
 Calculate the numerically stable product ``H := U V^{-1}`` where ``H,`` ``U`` and ``V`` are all [`LDR`](@ref) factorizations.
 Note that an intermediate LU factorization is required to calculate the matrix inverse ``L_v^{-1},`` in addition to the
-intermediate [`LDR`](@ref) factorization that needs to occur.
+intermediate [`LDR`](@ref) factorization that needs to occur. Throws an `ArgumentError` if `H === V`.
 """
 function rdiv!(H::LDR{T,E}, U::LDR{T,E}, V::LDR{T,E}, ws::LDRWorkspace{T,E}) where {T,E}
 
+    H === V && throw(ArgumentError("rdiv!(H, U, V, ws) does not support H === V; use rdiv!(U, V, ws) to overwrite U instead."))
     copyto!(H, U)
     rdiv!(H, V, ws)
 
